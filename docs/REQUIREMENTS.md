@@ -1,43 +1,63 @@
 # AI Vector Icon Figma Plugin Requirements
 
 ## Goal
-- Build a Figma plugin that creates vector icons using external AI APIs.
-- Keep workflow simple: keyword input -> auto prompt -> generate -> preview -> import/export.
+
+- Build a Figma plugin that creates Duotone-style (Mint palette + 3px stroke) vector icons using external AI APIs.
+- **Workflow:** keyword → 4× 2D 변형 후보 (parallel) → 사용자가 1장 선택 → 그 2D를 컨텍스트로 2.5D 변환 (sequential) → 임포트/다운로드.
+- 디자인 규칙은 항상 [`docs/ICON_DESIGN_GUIDE.md`](ICON_DESIGN_GUIDE.md)(Figma 원본 미러)를 따른다.
 
 ## Confirmed Requirements
-1. Figma plugin implementation.
-2. External AI-based vector icon generation.
-3. Provider options: Gemini, Google AI Studio, Midjourney, ChatGPT through API.
-4. Output should be usable as vector data:
-   - downloadable SVG file, or
-   - directly imported into Figma canvas.
-5. Convert simple keyword input into an enhanced prompt automatically.
-6. Show preview in plugin UI before import.
-7. Maintain this requirement prompt as a separate, updateable markdown document.
+
+1. Figma 플러그인 형태로 동작.
+2. 외부 AI API 기반 벡터 아이콘 생성.
+3. Provider 옵션: ChatGPT, Gemini, Google AI Studio, Midjourney(커스텀 엔드포인트).
+4. 결과물은 벡터 데이터로 사용 가능해야 함:
+   - SVG 파일 다운로드, 또는
+   - Figma 캔버스 직접 임포트.
+5. 키워드 1개 입력으로 **4장의 다양한 2D 변형**을 자동 생성.
+6. 사용자가 선택한 2D를 기반으로 **2.5D 변환** (정면 유지 + 두께 추가 원칙).
+7. 플러그인 UI에서 4장 후보 미리보기와 최종 2.5D 결과를 모두 확인 가능.
+8. 본 요구사항 문서는 살아있는(updateable) 마크다운으로 유지.
 
 ## Current Implementation Status
-- [x] Plugin scaffold ready (`create-figma-plugin` boilerplate).
-- [x] Keyword-based auto prompt generation.
-- [x] Provider selector (ChatGPT/Gemini/Google AI Studio/Midjourney).
-- [x] API key input and external API request flow.
-- [x] SVG parsing from model response.
-- [x] In-UI SVG preview.
-- [x] Direct Figma import (`figma.createNodeFromSvg`).
-- [x] SVG download from plugin UI.
-- [x] This living requirement document.
+
+- [x] Plugin scaffold (`@create-figma-plugin` 보일러플레이트 기반).
+- [x] Multi-provider 지원 (ChatGPT / Gemini / Google AI Studio / Midjourney).
+- [x] API key 입력 + 외부 API 요청 흐름.
+- [x] **4장 2D 병렬 생성** — `Promise.all` + 4종 variation hint로 다양성 확보.
+- [x] **2x2 그리드 선택 UI** — 클릭 시 자동 2.5D 변환 트리거.
+- [x] **2.5D 순차 변환** — 선택된 2D SVG를 프롬프트 컨텍스트로 전달, "회전이 아니라 두께 추가" 원칙 강제.
+- [x] SVG 응답 파싱 (markdown fence 제거 + `<svg>` 추출).
+- [x] UI 내 후보 그리드 + 최종 2.5D + 선택한 2D 프리뷰.
+- [x] Figma 캔버스 직접 임포트 (`figma.createNodeFromSvg`).
+- [x] SVG 파일 다운로드 (각 결과물 별도).
+- [x] Mint 팔레트 + 3px 외곽선 디자인 시스템 자동 적용.
+- [x] 15개 카테고리 드롭다운 (선택적, 프롬프트 컨텍스트 보강).
+- [x] Custom prompt 오버라이드 (선택적).
+- [x] 재시도 흐름 — "4장 다시 생성" / "다른 후보로 변경" / "처음부터".
+- [x] 본 요구사항 문서.
+
+## Cost / Performance
+
+- **세션당 API 호출 수:** 약 5회 (4× 2D 변형 + 1× 2.5D 변환)
+- **2D 변형 4장은 병렬** → 1장 생성과 거의 동일한 wall-clock 시간
+- **2.5D 변환은 순차** → 사용자가 1장을 선택한 후에만 호출
 
 ## Important Validation Notes
-- ChatGPT, Gemini, and Google AI Studio-backed Gemini keys can return SVG text directly via prompt engineering.
-- Midjourney is image-focused and does not provide an official direct SVG text API.
-  - Practical approach: use a custom endpoint/proxy that converts service output to SVG-compatible text or pipeline output.
-- For production quality, adding a backend proxy is strongly recommended:
-  - API key security
+
+- ChatGPT / Gemini / Google AI Studio 키 모두 SVG 텍스트를 직접 반환 가능 (프롬프트 엔지니어링 기반).
+- Midjourney는 공식 SVG 텍스트 API가 없어 커스텀 엔드포인트/프록시 경유가 필요.
+- 프로덕션 품질을 위해 백엔드 프록시 도입을 강하게 권장:
+  - API key 보안
   - provider normalization
-  - response schema validation
-  - request logging and retry handling
+  - 응답 스키마 검증
+  - 요청 로깅 / 재시도 처리
 
 ## Next Updates To Track
-- [ ] Add backend proxy service.
-- [ ] Add SVG sanitizer/validator for safety.
-- [ ] Add icon variant generation (filled/outlined/duotone).
-- [ ] Add usage metering and error analytics.
+
+- [ ] 백엔드 프록시 서비스 추가.
+- [ ] SVG 새니타이저/검증기 추가 (스크립트·외부 참조 차단).
+- [ ] 변형별 개별 재생성 (특정 1장만 다시 뽑기).
+- [ ] 2.5D 결과가 "회전된" 경우 자동 감지 및 재시도 루프.
+- [ ] 사용량 미터링 / 에러 분석.
+- [ ] 생성 결과 로컬 캐시 (재사용).

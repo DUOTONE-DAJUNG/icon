@@ -129,17 +129,30 @@ npm run format   # Prettier 자동 포맷
 
 ## AI Vector Icon 기능 반영
 
-현재 프로젝트에는 다음 기능이 반영되어 있습니다.
+### 사용자 흐름
 
-- 키워드 기반 자동 프롬프트 생성
-- 외부 AI API 연동 (ChatGPT / Gemini / Midjourney Custom Endpoint)
-- SVG 응답 파싱 및 UI 프리뷰
-- Figma 캔버스로 SVG 즉시 임포트
-- SVG 파일 다운로드
+```
+키워드 입력 → 2D 후보 4장 병렬 생성 → 1장 선택 → 자동 2.5D 변환 → 임포트/다운로드
+```
 
-상세 요구사항 및 운영 문서는 `docs/` 폴더를 참조하세요.
+세션당 API 호출 5회 (4× 2D 변형 + 1× 2.5D 변환).
+
+### 주요 기능
+
+- **4장 2D 변형 병렬 생성** — 키워드 1개 입력으로 4종 variation hint 적용된 다른 스타일의 후보 동시 생성
+- **선택형 2.5D 변환** — 마음에 드는 2D 1장 클릭 시, 그 SVG를 컨텍스트로 전달해 자동 2.5D 변환 ("회전이 아니라 두께 추가" 원칙 강제)
+- **Mint 팔레트 + 3px 외곽선 자동 강제** — Figma 디자인 가이드(ver3) 규칙이 모든 프롬프트에 baked-in
+- **15개 카테고리 분류** — 도구/파일/장식/프로그램/디바이스/프로모션 등 (선택적 컨텍스트 보강)
+- **재시도 흐름** — "4장 다시 생성" / "다른 후보로 변경" / "처음부터" 3단계 컨트롤
+- 외부 AI API 연동 (ChatGPT / Gemini / Google AI Studio / Midjourney 커스텀 엔드포인트)
+- 4장 후보 그리드 + 최종 2.5D + 선택한 2D 모두 UI 프리뷰
+- Figma 캔버스 직접 임포트 + SVG 파일 다운로드 (각 결과 별도)
+
+### 상세 문서
+
+`docs/` 폴더 참조:
 
 - `docs/REQUIREMENTS.md` — 기능 요구사항 및 구현 현황
-- `docs/PROMPT_STRATEGY.md` — AI 프롬프트 전략
-- `docs/ICON_DESIGN_GUIDE.md` — 아이콘 디자인 가이드 (Mint 팔레트, 2D/2.5D 페어)
-- `docs/reference/` — 참조용 SVG 샘플
+- `docs/PROMPT_STRATEGY.md` — 4장 변형 생성 + 2.5D 변환 프롬프트 전략, provider config, 실패 모드
+- `docs/ICON_DESIGN_GUIDE.md` — 아이콘 디자인 가이드 (Figma ver3 미러: Mint 팔레트, 3px stroke, 2D/2.5D 페어, 15개 카테고리)
+- `docs/reference/` — 참조용 SVG 샘플 17종
