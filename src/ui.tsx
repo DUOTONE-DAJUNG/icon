@@ -366,7 +366,7 @@ function Plugin() {
 
   return (
     <Container space="medium">
-      <Text>AI Vector Icon Generator</Text>
+      <Text>icon_generator_test_01</Text>
       <VerticalSpace space="small" />
       <Text>Duotone Mint 팔레트 · 3px 외곽선 · 2D ↔ 2.5D 페어</Text>
       <VerticalSpace space="small" />

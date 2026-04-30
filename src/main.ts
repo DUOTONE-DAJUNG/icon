@@ -35,5 +35,5 @@ function handleClose() {
 export default function () {
   on('IMPORT_SVG', handleImportSvg)
   on('CLOSE', handleClose)
-  showUI({ height: 680, width: 420, title: 'AI Vector Icon Generator' })
+  showUI({ height: 680, width: 420, title: 'icon_generator_test_01' })
 }
