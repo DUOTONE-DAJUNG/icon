@@ -4,7 +4,7 @@
 > **사용 대상:** Gemini, ChatGPT 등 이미지 생성 AI + 후가공 디자이너
 > **목적:** 검정 외곽선(3px)이 적용된 미니멀 아이콘을 일관된 스타일로 받아오기 위한 가이드
 > **결과물:** 같은 오브젝트에 대한 **2D 평면 + 2.5D 입체 한 쌍 (Pair)**
-> **최종 업데이트:** 2026-04-29 (Figma `Design MD 파일_ver3` 기준)
+> **최종 업데이트:** 2026-04-30 (§12 추가: Figma `Ref. (2)` 페이지 `node 625:1045` 25개 2.5D 아이콘 기반 Style Reference Lock)
 
 ---
 
@@ -385,9 +385,109 @@ Figma 원본의 Step 02에서 정의된 **15개 카테고리**. 신규 아이콘
 
 ---
 
-## 12. 참고 자료
+## 12. 레퍼런스 스타일 매칭 (Style Reference Lock)
 
-- **Figma 원본:** [For Work 02_Icon_AX과제 / Weekly Meeting 페이지](https://www.figma.com/design/LCdMM1QXyeN8s7ORwwExMg/-For-Work--02_Icon_AX%EA%B3%BC%EC%A0%9C?node-id=477-13)
+> **Reference set:** [Figma node `625:1045` — `ㄴ Ref. (2)` 페이지](https://www.figma.com/design/LCdMM1QXyeN8s7ORwwExMg/-For-Work--02_Icon_AX%EA%B3%BC%EC%A0%9C?node-id=625-1045) — 25개 2.5D 아이콘 (lifestyle / education / communication 카테고리)
+> 본 섹션은 레퍼런스 세트와 시각적으로 일치하는 결과를 얻기 위해 §0~§11의 일반 규칙 위에 **추가로 강제되는 사항**들을 정리한다.
+
+### 12.1 "Floating Slab" 형태감 (가장 중요)
+
+레퍼런스의 모든 아이콘은 **얇은 슬랩(slab)이 약간 떠 있는 듯한** 시각적 인상을 공유한다. 다음 3요소의 조합으로 만들어진다:
+
+1. **얇은 정면 슬랩** — 두께(Depth)는 8~12%, 두꺼운 박스가 되지 않도록 절제
+2. **상단 highlight strip** — 정면 윗쪽 가장자리에 매우 얇은 (icon 높이의 5~8%) 가장 밝은 mint(`#C3F4F2`) **띠**
+3. **하단 floating shadow** — 정면 아래에 **분리된 검정 띠**가 그라운드 그림자처럼 작동
+
+> 이 3요소가 모두 있어야 "floating slab" 효과 완성. 하나라도 빠지면 평면처럼 보이거나 무거워 보임.
+
+### 12.2 면 면적·두께 비율 (Face Proportion)
+
+레퍼런스 1장 기준 면적/두께 비율:
+
+| 면 | 권장 비율 |
+|---|---|
+| **정면 (Front)** | 보이는 면적의 ~75% |
+| **우측면 (Right depth)** | 매우 얇음 — 아이콘 폭의 **5~8%** |
+| **윗면 (Top highlight)** | 매우 얇음 — 아이콘 높이의 **5~8%** |
+| **하단 floating shadow** | 분리된 띠, 아이콘 높이의 **6~10%** |
+
+⚠️ 우측면/윗면이 **8%를 넘으면 isometric 박스**처럼 느껴져 "회전이 아닌 두께 추가" 원칙(§4.1)을 위반한다.
+
+### 12.3 단일 광원·단일 깊이 방향 (Set-wide Lock)
+
+레퍼런스 세트 전체가 **단일 광원·단일 깊이 방향**을 공유한다:
+
+- **광원 (Light Source):** 좌상단 / Upper-left
+- **깊이 노출:** 우측면 + 하단으로만
+- **윗면 highlight:** 정면의 **위쪽 가장자리에 가로 띠** (전체 윗면이 아닌 strip 형태)
+- **하단 floating shadow:** 약간 우측으로 오프셋된 띠
+
+> 한 세트의 아이콘들은 반드시 같은 광원/깊이 방향을 공유해야 한다. 일부만 좌측 그림자, 일부만 우측 그림자라면 세트 일관성이 깨진다.
+
+### 12.4 내부 디테일 처리 (Inner Detail)
+
+내부 디테일(카메라 렌즈, 지갑 단추, 호박 눈, 책 표지, 별 모양 등)은 다음 규칙으로 처리:
+
+- **단색 면(Solid Fill)으로만 구성** — 정면 면 위에 단색 도형으로 배치
+- **컬러 선택:** Mint Dark(`#1C9793`) 또는 White(`#FFFFFF`)로 대비 — 다른 mint 단계는 디테일에 잘 안 어울림
+- **갯수 제한:** 한 아이콘 당 핵심 디테일 **1~3개**. 4개 이상이면 미니멀 원칙 위반
+- **둥근 형태:** 디테일도 부드러운 라운딩 적용
+
+⚠️ **내부 디테일에 별도의 검정 stroke를 두르지 않는다.** 외곽선은 main silhouette + 면 경계에만 적용. (단, 디테일이 **면 경계 역할도 겸하는 경우**(예: 카메라 렌즈 큰 원)는 stroke 허용)
+
+### 12.5 Canvas 패딩과 Safe Area
+
+아이콘은 캔버스를 가득 채우지 않는다:
+
+- **권장 사용 영역:** 캔버스의 **70~80%**
+- **여백 (Padding):** 각 변에서 10~15%
+- **하단 floating shadow까지 포함**해서 위 영역 안에 들어와야 함
+- 정사각형(1:1) 캔버스에서 시각적 중심이 **살짝 위로** 가도록 (하단 그림자 공간 확보)
+
+### 12.6 무드 정의: "Friendly Chubby Pictogram"
+
+단순 "minimal"이라는 표현으로는 다른 결과가 나올 수 있어 더 구체적으로 정의한다:
+
+- **친근하고 살짝 통통한(slightly chubby)** 비례 — 가늘고 날카로운 라인 아이콘 ❌
+- 사물의 본질은 유지하되 **약간 양식화** (예: 연필이 실제보다 짧고 굵음, 헤드폰 컵이 실제보다 큼)
+- 둥글둥글하지만 **귀엽거나 만화적(cute / cartoony)으로 가지 않음** — 디자인 시스템용 픽토그램 톤 유지
+- 권장 키워드: `friendly, soft, slightly stylized, professional pictogram`
+- 비추천 키워드: `thin, sharp, minimalist line, kawaii, cute mascot, illustration`
+
+### 12.7 권장 프롬프트 추가 문구 (English)
+
+[`src/ui.tsx`](../src/ui.tsx)의 `PROMPT_2D` / `PROMPT_2_5D_FROM_2D`에 다음을 추가하면 레퍼런스 매칭률이 올라간다:
+
+```text
+Style anchor — match this reference aesthetic exactly:
+- Floating slab feel: thin front face + thin top highlight strip + a SEPARATE bottom shadow strip (creates floating illusion)
+- Slim depth: right side face and top highlight strip both only 5-8% of icon dimensions — never thick boxes
+- Single light source from upper-left; depth visible only on right and bottom
+- Inner details (buttons, lenses, faces, etc.) are solid-fill shapes in #1C9793 or #FFFFFF — NO additional black strokes around them
+- Icon fills 70-80% of canvas with padding around edges; reserve bottom space for the floating shadow
+- Friendly, slightly chubby pictogram proportions — not thin/sharp, not kawaii/cartoonish, professional design-system tone
+```
+
+### 12.8 검수 체크리스트 (Reference-Locked)
+
+기존 §9 체크리스트에 더해 다음을 모두 충족해야 레퍼런스 세트와 어우러진다:
+
+- [ ] **Floating shadow** — 정면 아래 분리된 검정 띠가 보이는가?
+- [ ] **Top highlight strip** — 정면 위쪽 가장자리에 얇은 lightest mint 띠가 있는가? (전체 윗면이 아니라 strip 형태)
+- [ ] **Depth direction** — 우측 + 하단 (좌측이나 상단이 아님)?
+- [ ] **Single light source** — 모든 면 음영이 좌상단 광원과 일치하는가?
+- [ ] **Inner detail no extra stroke** — 내부 디테일에 별도 검정 외곽선이 없는가?
+- [ ] **Canvas padding** — 캔버스의 70~80%만 사용, 가장자리 여백이 있는가?
+- [ ] **Slab not box** — 입체가 얇은 슬랩 느낌인가? (두꺼운 박스면 NG)
+- [ ] **Friendly chubby** — 비례가 친근하고 약간 통통한가? (가늘거나 만화적이면 NG)
+- [ ] **Inner detail count ≤3** — 한 아이콘 당 핵심 디테일이 3개 이하인가?
+
+---
+
+## 13. 참고 자료
+
+- **Figma 원본:** [For Work 02_Icon_AX과제 / Weekly Meeting 페이지](https://www.figma.com/design/LCdMM1QXyeN8s7ORwwExMg/-For-Work--02_Icon_AX%EA%B3%BC%EC%A0%9C?node-id=477-13) — 디자인 룰 ver3 (§0~§11 출처)
+- **Figma 레퍼런스 세트 (스타일 락):** [`Ref. (2)` 페이지 — 25 icons](https://www.figma.com/design/LCdMM1QXyeN8s7ORwwExMg/-For-Work--02_Icon_AX%EA%B3%BC%EC%A0%9C?node-id=625-1045) — §12 출처
 - **참조 SVG 샘플:** `docs/reference/` (17종)
 - **AI 프롬프트 전략:** `docs/PROMPT_STRATEGY.md`
 - **프로젝트 요구사항:** `docs/REQUIREMENTS.md`
