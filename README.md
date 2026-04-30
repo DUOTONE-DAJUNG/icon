@@ -129,24 +129,36 @@ npm run format   # Prettier 자동 포맷
 
 ## AI Vector Icon 기능 반영
 
+### 초기 설정 (Initial Setup)
+
+1. 저장소 클론 / 다운로드
+2. **API Key 설정**: [`src/local-config.example.ts`](src/local-config.example.ts)를 `src/local-config.ts`로 복사한 뒤, `DEFAULT_API_KEY`에 본인의 Google AI Studio 키를 넣음
+   ```bash
+   cp src/local-config.example.ts src/local-config.ts
+   # 그 후 src/local-config.ts 열어 키 입력
+   ```
+   > Google AI Studio 키 발급: https://aistudio.google.com/apikey
+   > `src/local-config.ts`는 `.gitignore`에 등재되어 있어 GitHub에 절대 올라가지 않음.
+3. `npm install` → `npm run build`
+4. Figma 데스크탑 앱 → Cmd+/ → "Import plugin from manifest..." → `manifest.json` 선택
+
 ### 사용자 흐름
 
 ```
-키워드 입력 → 2D 후보 4장 병렬 생성 → 1장 선택 → 자동 2.5D 변환 → 임포트/다운로드
+키워드 입력 → "2D 생성하기" 클릭 → 4장 후보 병렬 생성 → 1장 선택 → grid 사라짐 + 2.5D 자동 변환 → 2.5D 단독 뷰 → 임포트/다운로드
 ```
 
 세션당 API 호출 5회 (4× 2D 변형 + 1× 2.5D 변환).
 
 ### 주요 기능
 
+- **Provider/Key 사전 설정** — Google AI Studio (`gemini-2.5-flash`) 고정, API Key는 gitignored 로컬 파일에서 로드. UI에 입력 필드 없음 — 플러그인 켜자마자 사용 가능.
 - **4장 2D 변형 병렬 생성** — 키워드 1개 입력으로 4종 variation hint 적용된 다른 스타일의 후보 동시 생성
 - **선택형 2.5D 변환** — 마음에 드는 2D 1장 클릭 시, 그 SVG를 컨텍스트로 전달해 자동 2.5D 변환 ("회전이 아니라 두께 추가" 원칙 강제)
+- **2.5D 단독 뷰** — 선택 후 4장 grid가 사라지고 2.5D 1장만 표시 (집중도 높임)
 - **Mint 팔레트 + 3px 외곽선 자동 강제** — Figma 디자인 가이드(ver3) 규칙이 모든 프롬프트에 baked-in
-- **15개 카테고리 분류** — 도구/파일/장식/프로그램/디바이스/프로모션 등 (선택적 컨텍스트 보강)
-- **재시도 흐름** — "4장 다시 생성" / "다른 후보로 변경" / "처음부터" 3단계 컨트롤
-- 외부 AI API 연동 (ChatGPT / Gemini / Google AI Studio / Midjourney 커스텀 엔드포인트)
-- 4장 후보 그리드 + 최종 2.5D + 선택한 2D 모두 UI 프리뷰
-- Figma 캔버스 직접 임포트 + SVG 파일 다운로드 (각 결과 별도)
+- **재시도 흐름** — "다시 생성하기" / "다른 후보로 변경" / "처음부터" 3단계 컨트롤
+- Figma 캔버스 직접 임포트 + SVG 파일 다운로드
 
 ### 상세 문서
 
@@ -154,5 +166,5 @@ npm run format   # Prettier 자동 포맷
 
 - `docs/REQUIREMENTS.md` — 기능 요구사항 및 구현 현황
 - `docs/PROMPT_STRATEGY.md` — 4장 변형 생성 + 2.5D 변환 프롬프트 전략, provider config, 실패 모드
-- `docs/ICON_DESIGN_GUIDE.md` — 아이콘 디자인 가이드 (Figma ver3 미러: Mint 팔레트, 3px stroke, 2D/2.5D 페어, 15개 카테고리)
+- `docs/ICON_DESIGN_GUIDE.md` — 아이콘 디자인 가이드 (Figma ver3 미러: Mint 팔레트, 3px stroke, 2D/2.5D 페어, 15개 카테고리, Style Reference Lock)
 - `docs/reference/` — 참조용 SVG 샘플 17종

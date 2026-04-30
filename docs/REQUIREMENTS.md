@@ -10,31 +10,34 @@
 
 1. Figma 플러그인 형태로 동작.
 2. 외부 AI API 기반 벡터 아이콘 생성.
-3. Provider 옵션: ChatGPT, Gemini, Google AI Studio, Midjourney(커스텀 엔드포인트).
+3. **Provider는 Google AI Studio (`gemini-2.5-flash`)로 고정**, API Key는 로컬 파일([`src/local-config.ts`](../src/local-config.ts), gitignored)에 저장 — public GitHub에 노출되지 않음.
 4. 결과물은 벡터 데이터로 사용 가능해야 함:
    - SVG 파일 다운로드, 또는
    - Figma 캔버스 직접 임포트.
 5. 키워드 1개 입력으로 **4장의 다양한 2D 변형**을 자동 생성.
 6. 사용자가 선택한 2D를 기반으로 **2.5D 변환** (정면 유지 + 두께 추가 원칙).
-7. 플러그인 UI에서 4장 후보 미리보기와 최종 2.5D 결과를 모두 확인 가능.
-8. 본 요구사항 문서는 살아있는(updateable) 마크다운으로 유지.
+7. UI는 단순화: Provider/API Key/Category 입력 모두 숨김, **keyword + Custom prompt만 노출**.
+8. 사용자가 4장 중 1장 선택 시 **grid 사라지고 2.5D 단독 뷰**로 전환 (4장 후보는 "다른 후보로 변경"으로 다시 표시 가능).
+9. 본 요구사항 문서는 살아있는(updateable) 마크다운으로 유지.
 
 ## Current Implementation Status
 
 - [x] Plugin scaffold (`@create-figma-plugin` 보일러플레이트 기반).
-- [x] Multi-provider 지원 (ChatGPT / Gemini / Google AI Studio / Midjourney).
-- [x] API key 입력 + 외부 API 요청 흐름.
+- [x] **Provider 고정**: Google AI Studio (`gemini-2.5-flash`) — UI에서 선택 불가.
+- [x] **API Key 분리**: [`src/local-config.ts`](../src/local-config.ts) (gitignored)에서 로드, public 리포에 노출 안 됨.
+- [x] **UI 단순화**: Provider/API Key/Category/Endpoint 입력란 모두 제거. keyword + Custom prompt만 노출.
 - [x] **4장 2D 병렬 생성** — `Promise.all` + 4종 variation hint로 다양성 확보.
 - [x] **2x2 그리드 선택 UI** — 클릭 시 자동 2.5D 변환 트리거.
+- [x] **선택 후 grid 숨김** — 4장 후보가 사라지고 변환 중에는 선택한 2D만 표시.
+- [x] **2.5D 단독 뷰** — 변환 완료 시 2.5D 1장만 미리보기, import/download.
 - [x] **2.5D 순차 변환** — 선택된 2D SVG를 프롬프트 컨텍스트로 전달, "회전이 아니라 두께 추가" 원칙 강제.
 - [x] SVG 응답 파싱 (markdown fence 제거 + `<svg>` 추출).
-- [x] UI 내 후보 그리드 + 최종 2.5D + 선택한 2D 프리뷰.
 - [x] Figma 캔버스 직접 임포트 (`figma.createNodeFromSvg`).
-- [x] SVG 파일 다운로드 (각 결과물 별도).
+- [x] SVG 파일 다운로드 (`icon-{keyword}-2.5d.svg`).
 - [x] Mint 팔레트 + 3px 외곽선 디자인 시스템 자동 적용.
-- [x] 15개 카테고리 드롭다운 (선택적, 프롬프트 컨텍스트 보강).
-- [x] Custom prompt 오버라이드 (선택적).
-- [x] 재시도 흐름 — "4장 다시 생성" / "다른 후보로 변경" / "처음부터".
+- [x] Custom prompt 오버라이드 (선택적, 4장 모두에 동일 적용).
+- [x] 재시도 흐름 — "다시 생성하기" / "다른 후보로 변경" / "처음부터".
+- [x] 버튼 라벨 정리: "2D 생성하기" (이전: "2D 후보 4장 생성").
 - [x] 본 요구사항 문서.
 
 ## Cost / Performance

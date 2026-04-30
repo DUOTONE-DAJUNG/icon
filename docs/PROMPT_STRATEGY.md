@@ -10,19 +10,22 @@
 
 ```
 [1] 사용자 입력
-    keyword (필수) + category (선택) + customPrompt (선택)
+    keyword (필수) + customPrompt (선택)
+    ※ Provider/API Key는 local-config.ts에 사전 설정, UI 미노출
+    ※ Category는 현재 UI에서 제거됨
        ↓
-[2] 2D 변형 4장 병렬 생성 (Promise.all, 4× API call)
+[2] "2D 생성하기" 버튼 클릭
+    → 4장 병렬 생성 (Promise.all, 4× API call)
     각 변형마다 다른 "variation hint" 적용
        ↓
 [3] 2x2 그리드 표시 → 사용자가 1장 클릭
        ↓
-[4] 2.5D 변환 (1× API call, 순차)
+[4] 4장 grid 사라지고, 선택한 2D 단독 표시 + 2.5D 변환 (1× API call)
     선택된 2D SVG를 프롬프트에 포함시켜 컨텍스트로 전달
     "회전이 아니라 두께 추가" 원칙 강제
        ↓
-[5] 결과: 선택한 2D + 변환된 2.5D 모두 표시
-    각각 임포트/다운로드 가능
+[5] 결과: 2.5D 1장만 단독 뷰로 표시
+    임포트/다운로드 가능, "다른 후보로 변경"으로 grid 재표시 가능
 ```
 
 **총 API 호출 수: 5회/세션** (변형 4 + 변환 1).
@@ -53,12 +56,9 @@ Return ONLY raw SVG markup with no markdown fences and no commentary.
 
 #### {OBJECT} 치환 규칙
 
-| 입력 상태 | {OBJECT} 값 |
-|---|---|
-| keyword만 | `<keyword>` |
-| keyword + category | `<keyword> (category: <category>)` |
+현재 구현에서는 keyword만 그대로 `{OBJECT}`에 들어간다 (예: `secure cloud lock`).
 
-카테고리는 15종 (도구/파일/장식/프로그램/디바이스/프로모션/라이프스타일/교육/시간/시스템/커뮤니케이션/도형/그래프/알림/목표) — ICON_DESIGN_GUIDE §11 참고.
+> 이전 구현은 카테고리 드롭다운으로 `<keyword> (category: <category>)` 형태도 지원했으나, UI 단순화 과정에서 제거됨. 카테고리 컨텍스트가 필요하면 사용자가 keyword 자체에 포함하거나 Custom prompt로 입력. 카테고리 분류 자체는 ICON_DESIGN_GUIDE §11 참고.
 
 #### {VARIATION_HINT} 4종 (다양성 전략)
 
@@ -117,13 +117,22 @@ Return ONLY the 2.5D SVG markup with no markdown fences and no commentary.
 
 ## 3. Provider Configs
 
-[`src/ui.tsx`](../src/ui.tsx)의 `requestOpenAi` / `requestGemini` / `requestMidjourney`.
+현재 구현은 **Google AI Studio (`gemini-2.5-flash`)로 고정**되어 있다. 다른 provider 코드 경로(ChatGPT/Midjourney)는 UI 단순화를 위해 제거됨. 다시 multi-provider로 돌리려면 git history(`522dbfb` 커밋)에서 복원 가능.
 
-| Provider | Model | Temperature | API endpoint |
-|---|---|---|---|
-| ChatGPT | `gpt-4.1-mini` | 0.5 | `https://api.openai.com/v1/chat/completions` |
-| Gemini / Google AI Studio | `gemini-2.5-flash` | 0.5 | `https://generativelanguage.googleapis.com/v1beta/models/...` |
-| Midjourney | (커스텀 엔드포인트) | n/a | 사용자 지정 |
+| 항목 | 값 |
+|---|---|
+| Provider | Google AI Studio (locked) |
+| Model | `gemini-2.5-flash` |
+| Temperature | 0.5 |
+| Endpoint | `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=...` |
+| API Key 위치 | [`src/local-config.ts`](../src/local-config.ts) (gitignored, 로컬 전용) |
+
+### API Key 관리
+
+- **저장 위치:** `src/local-config.ts`의 `DEFAULT_API_KEY` 상수
+- **gitignored:** `.gitignore`에 `/src/local-config.ts` 등재 — public GitHub에 절대 노출되지 않음
+- **템플릿:** [`src/local-config.example.ts`](../src/local-config.example.ts) (committed) — 클론 후 복사해서 채워야 함
+- **첫 빌드 전 필수:** `cp src/local-config.example.ts src/local-config.ts` 후 키 입력
 
 ### Temperature 선택 근거
 
@@ -133,9 +142,7 @@ Return ONLY the 2.5D SVG markup with no markdown fences and no commentary.
 
 ### Model 선택 근거
 
-- `gpt-4.1-mini`: 비용 대비 SVG 생성 품질 양호, 응답 속도 빠름
-- `gemini-2.5-flash`: 2025-09에 1.5-flash deprecated 후 채택. 무료 티어 풍부, SVG 출력 안정적
-- 두 모델 모두 `temperature` 파라미터 지원
+- `gemini-2.5-flash`: 2025-09에 1.5-flash deprecated 후 채택. 무료 티어 풍부, SVG 출력 안정적, `temperature` 파라미터 지원
 
 ---
 
